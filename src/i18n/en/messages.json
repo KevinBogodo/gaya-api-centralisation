@@ -1,0 +1,80 @@
+{
+  "auth": {
+    "login_success": "Login successful",
+    "logout_success": "Logout successful",
+    "invalid_credentials": "Invalid email or password",
+    "user_not_found": "User not found",
+    "user_inactive": "User account is inactive",
+    "token_invalid": "Invalid token",
+    "token_expired": "Token has expired",
+    "unauthorized": "Unauthorized access",
+    "email_already_exists": "Email already exists",
+    "registration_success": "Registration successful"
+  },
+  "api": {
+    "created": "API created successfully",
+    "updated": "API updated successfully",
+    "deleted": "API deleted successfully",
+    "not_found": "API not found",
+    "sync_started": "API synchronization started",
+    "sync_success": "API synchronized successfully",
+    "sync_failed": "API synchronization failed",
+    "invalid_swagger": "Invalid Swagger/OpenAPI specification",
+    "url_required": "URL is required for URL source type",
+    "swagger_required": "Swagger JSON is required"
+  },
+  "user": {
+    "created": "User created successfully",
+    "updated": "User updated successfully",
+    "deleted": "User deleted successfully",
+    "not_found": "User not found",
+    "profile_updated": "Profile updated successfully",
+    "password_changed": "Password changed successfully",
+    "role_assigned": "Role assigned successfully",
+    "role_removed": "Role removed successfully"
+  },
+  "role": {
+    "created": "Role created successfully",
+    "updated": "Role updated successfully",
+    "deleted": "Role deleted successfully",
+    "not_found": "Role not found",
+    "system_role_protected": "System roles cannot be modified",
+    "already_assigned": "Role already assigned to user"
+  },
+  "permission": {
+    "granted": "Permission granted successfully",
+    "revoked": "Permission revoked successfully",
+    "not_found": "Permission not found",
+    "insufficient": "Insufficient permissions"
+  },
+  "category": {
+    "created": "Category created successfully",
+    "updated": "Category updated successfully",
+    "deleted": "Category deleted successfully",
+    "not_found": "Category not found",
+    "name_exists": "Category name already exists"
+  },
+  "collection": {
+    "created": "Collection created successfully",
+    "updated": "Collection updated successfully",
+    "deleted": "Collection deleted successfully",
+    "not_found": "Collection not found",
+    "api_added": "API added to collection",
+    "api_removed": "API removed from collection"
+  },
+  "notification": {
+    "marked_read": "Notification marked as read",
+    "marked_all_read": "All notifications marked as read",
+    "deleted": "Notification deleted",
+    "not_found": "Notification not found"
+  },
+  "common": {
+    "success": "Operation successful",
+    "error": "An error occurred",
+    "not_found": "Resource not found",
+    "bad_request": "Bad request",
+    "internal_error": "Internal server error",
+    "validation_error": "Validation error",
+    "forbidden": "Access forbidden"
+  }
+}

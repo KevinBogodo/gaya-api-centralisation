@@ -1,0 +1,446 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== UTILISATEURS ====================
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  password          String
+  firstName         String?
+  lastName          String?
+  avatar            String?
+  isEmailVerified   Boolean   @default(false)
+  emailVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  isActive          Boolean   @default(true)
+  preferences       Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  userRoles         UserRole[]
+  directPermissions UserPermission[]
+  apis              Api[]
+  activities        Activity[]
+  notifications     Notification[]
+  collections       Collection[]
+  favorites         Favorite[]
+  apiNotes          ApiNote[]
+  sessions          Session[]
+  
+  @@map("users")
+  @@index([email])
+  @@index([isActive])
+}
+
+// ==================== AUTHENTIFICATION ====================
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sessions")
+  @@index([token])
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  
+  @@map("password_resets")
+  @@index([token])
+}
+
+// ==================== RBAC (Roles & Permissions) ====================
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  description String?
+  isSystem    Boolean  @default(false)
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+  
+  @@map("roles")
+  @@index([name])
+}
+
+model Permission {
+  id          String  @id @default(cuid())
+  resource    String
+  action      String
+  scope       String?
+  description String?
+  
+  rolePermissions RolePermission[]
+  userPermissions UserPermission[]
+  
+  @@unique([resource, action, scope])
+  @@map("permissions")
+  @@index([resource])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedBy String?
+  assignedAt DateTime  @default(now())
+  expiresAt  DateTime?
+  
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  
+  @@id([userId, roleId])
+  @@map("user_roles")
+  @@index([userId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+  @@index([roleId])
+}
+
+model UserPermission {
+  userId       String
+  permissionId String
+  grantedBy    String?
+  grantedAt    DateTime  @default(now())
+  expiresAt    DateTime?
+  
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  @@id([userId, permissionId])
+  @@map("user_permissions")
+  @@index([userId])
+}
+
+// ==================== GESTION DES API ====================
+
+model Api {
+  id            String        @id @default(cuid())
+  name          String
+  title         String?
+  description   String?       @db.Text
+  category      String?
+  securityLevel SecurityLevel @default(INTERNAL)
+  sourceType    SourceType
+  sourceUrl     String?       @db.Text
+  swaggerJson   Json          @db.Json
+  metadata      Json?
+  tags          String[]
+  
+  syncEnabled   Boolean       @default(false)
+  syncInterval  Int?
+  lastSyncAt    DateTime?
+  lastSyncError String?       @db.Text
+  
+  isActive      Boolean       @default(true)
+  isOnline      Boolean       @default(true)
+  lastCheckAt   DateTime?
+  uptime        Float?
+  
+  viewCount     Int           @default(0)
+  createdBy     String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  user          User          @relation(fields: [createdBy], references: [id])
+  versions      ApiVersion[]
+  favorites     Favorite[]
+  notes         ApiNote[]
+  collections   CollectionApi[]
+  activities    Activity[]
+  syncLogs      SyncLog[]
+  
+  @@map("apis")
+  @@index([name])
+  @@index([category])
+  @@index([securityLevel])
+  @@index([createdBy])
+  @@index([isActive])
+}
+
+model ApiVersion {
+  id          String    @id @default(cuid())
+  apiId       String
+  version     String
+  swaggerJson Json      @db.Json
+  changelog   String[]
+  notes       String?   @db.Text
+  isActive    Boolean   @default(false)
+  isCurrent   Boolean   @default(false)
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+  
+  api Api @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  
+  @@map("api_versions")
+  @@unique([apiId, version])
+  @@index([apiId])
+  @@index([isActive])
+}
+
+// ==================== SYNCHRONISATION ET MONITORING ====================
+
+model SyncLog {
+  id         String      @id @default(cuid())
+  apiId      String
+  status     SyncStatus
+  message    String?     @db.Text
+  changes    Json?
+  duration   Int?
+  createdAt  DateTime    @default(now())
+  
+  api Api @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  
+  @@map("sync_logs")
+  @@index([apiId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ==================== FONCTIONNALITÉS UTILISATEUR ====================
+
+model Collection {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  isPublic    Boolean  @default(false)
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apis CollectionApi[]
+  
+  @@map("collections")
+  @@index([userId])
+  @@index([isPublic])
+}
+
+model CollectionApi {
+  collectionId String
+  apiId        String
+  notes        String?  @db.Text
+  order        Int      @default(0)
+  addedAt      DateTime @default(now())
+  
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  api        Api        @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  
+  @@id([collectionId, apiId])
+  @@map("collection_apis")
+  @@index([collectionId])
+  @@index([apiId])
+}
+
+model Favorite {
+  userId    String
+  apiId     String
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  api  Api  @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  
+  @@id([userId, apiId])
+  @@map("favorites")
+  @@index([userId])
+  @@index([apiId])
+}
+
+model ApiNote {
+  id        String   @id @default(cuid())
+  apiId     String
+  userId    String
+  content   String   @db.Text
+  isPrivate Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  api  Api  @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("api_notes")
+  @@index([apiId])
+  @@index([userId])
+}
+
+// ==================== NOTIFICATIONS ====================
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  title      String
+  message    String           @db.Text
+  data       Json?
+  isRead     Boolean          @default(false)
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("notifications")
+  @@index([userId])
+  @@index([isRead])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ==================== AUDIT & LOGGING ====================
+
+model Activity {
+  id         String       @id @default(cuid())
+  userId     String?
+  apiId      String?
+  action     ActivityType
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime     @default(now())
+  
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  api  Api?  @relation(fields: [apiId], references: [id], onDelete: SetNull)
+  
+  @@map("activities")
+  @@index([userId])
+  @@index([apiId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ==================== CONFIGURATION SYSTÈME ====================
+
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  
+  @@map("system_configs")
+  @@index([key])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  description String?  @db.Text
+  parentId    String?
+  order       Int      @default(0)
+  icon        String?
+  color       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("categories")
+  @@index([name])
+  @@index([parentId])
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color       String?
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  
+  @@map("tags")
+  @@index([name])
+  @@index([usageCount])
+}
+
+// ==================== ENUMS ====================
+
+enum SecurityLevel {
+  PUBLIC
+  INTERNAL
+  RESTRICTED
+  CONFIDENTIAL
+  SECRET
+}
+
+enum SourceType {
+  URL
+  UPLOAD
+}
+
+enum SyncStatus {
+  SUCCESS
+  FAILED
+  SKIPPED
+  IN_PROGRESS
+}
+
+enum NotificationType {
+  API_UPDATED
+  API_OFFLINE
+  ROLE_CHANGED
+  PERMISSION_ADDED
+  SYSTEM_UPDATE
+  SYNC_ERROR
+}
+
+enum ActivityType {
+  USER_LOGIN
+  USER_LOGOUT
+  PASSWORD_RESET
+  
+  API_CREATED
+  API_UPDATED
+  API_DELETED
+  API_VIEWED
+  API_TESTED
+  API_SYNCED
+  API_VERSION_ADDED
+  
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  ROLE_ASSIGNED
+  ROLE_REMOVED
+  PERMISSION_GRANTED
+  PERMISSION_REVOKED
+  
+  COLLECTION_CREATED
+  COLLECTION_UPDATED
+  COLLECTION_DELETED
+  
+  SETTINGS_UPDATED
+  CATEGORY_CREATED
+  CATEGORY_UPDATED
+}

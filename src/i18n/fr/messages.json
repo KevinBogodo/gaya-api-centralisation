@@ -1,0 +1,80 @@
+{
+  "auth": {
+    "login_success": "Connexion réussie",
+    "logout_success": "Déconnexion réussie",
+    "invalid_credentials": "Email ou mot de passe invalide",
+    "user_not_found": "Utilisateur non trouvé",
+    "user_inactive": "Le compte utilisateur est inactif",
+    "token_invalid": "Token invalide",
+    "token_expired": "Le token a expiré",
+    "unauthorized": "Accès non autorisé",
+    "email_already_exists": "Cet email existe déjà",
+    "registration_success": "Inscription réussie"
+  },
+  "api": {
+    "created": "API créée avec succès",
+    "updated": "API mise à jour avec succès",
+    "deleted": "API supprimée avec succès",
+    "not_found": "API non trouvée",
+    "sync_started": "Synchronisation de l'API démarrée",
+    "sync_success": "API synchronisée avec succès",
+    "sync_failed": "Échec de la synchronisation de l'API",
+    "invalid_swagger": "Spécification Swagger/OpenAPI invalide",
+    "url_required": "L'URL est requise pour le type de source URL",
+    "swagger_required": "Le JSON Swagger est requis"
+  },
+  "user": {
+    "created": "Utilisateur créé avec succès",
+    "updated": "Utilisateur mis à jour avec succès",
+    "deleted": "Utilisateur supprimé avec succès",
+    "not_found": "Utilisateur non trouvé",
+    "profile_updated": "Profil mis à jour avec succès",
+    "password_changed": "Mot de passe modifié avec succès",
+    "role_assigned": "Rôle assigné avec succès",
+    "role_removed": "Rôle retiré avec succès"
+  },
+  "role": {
+    "created": "Rôle créé avec succès",
+    "updated": "Rôle mis à jour avec succès",
+    "deleted": "Rôle supprimé avec succès",
+    "not_found": "Rôle non trouvé",
+    "system_role_protected": "Les rôles système ne peuvent pas être modifiés",
+    "already_assigned": "Rôle déjà assigné à l'utilisateur"
+  },
+  "permission": {
+    "granted": "Permission accordée avec succès",
+    "revoked": "Permission révoquée avec succès",
+    "not_found": "Permission non trouvée",
+    "insufficient": "Permissions insuffisantes"
+  },
+  "category": {
+    "created": "Catégorie créée avec succès",
+    "updated": "Catégorie mise à jour avec succès",
+    "deleted": "Catégorie supprimée avec succès",
+    "not_found": "Catégorie non trouvée",
+    "name_exists": "Le nom de catégorie existe déjà"
+  },
+  "collection": {
+    "created": "Collection créée avec succès",
+    "updated": "Collection mise à jour avec succès",
+    "deleted": "Collection supprimée avec succès",
+    "not_found": "Collection non trouvée",
+    "api_added": "API ajoutée à la collection",
+    "api_removed": "API retirée de la collection"
+  },
+  "notification": {
+    "marked_read": "Notification marquée comme lue",
+    "marked_all_read": "Toutes les notifications marquées comme lues",
+    "deleted": "Notification supprimée",
+    "not_found": "Notification non trouvée"
+  },
+  "common": {
+    "success": "Opération réussie",
+    "error": "Une erreur est survenue",
+    "not_found": "Ressource non trouvée",
+    "bad_request": "Requête invalide",
+    "internal_error": "Erreur interne du serveur",
+    "validation_error": "Erreur de validation",
+    "forbidden": "Accès interdit"
+  }
+}

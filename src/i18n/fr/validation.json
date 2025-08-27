@@ -1,0 +1,14 @@
+{
+  "IS_NOT_EMPTY": "{property} ne doit pas être vide",
+  "IS_EMAIL": "{property} doit être un email valide",
+  "MIN_LENGTH": "{property} doit contenir au moins {constraints.0} caractères",
+  "MAX_LENGTH": "{property} ne doit pas dépasser {constraints.0} caractères",
+  "IS_STRING": "{property} doit être une chaîne de caractères",
+  "IS_NUMBER": "{property} doit être un nombre",
+  "IS_BOOLEAN": "{property} doit être un booléen",
+  "IS_ARRAY": "{property} doit être un tableau",
+  "IS_ENUM": "{property} doit être une valeur valide",
+  "IS_UUID": "{property} doit être un UUID valide",
+  "IS_URL": "{property} doit être une URL valide",
+  "IS_DATE": "{property} doit être une date valide"
+}

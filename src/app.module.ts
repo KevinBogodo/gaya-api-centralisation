@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { ScheduleModule } from '@nestjs/schedule';
 import { I18nModule, QueryResolver, AcceptLanguageResolver } from 'nestjs-i18n';
 import { APP_GUARD, APP_FILTER } from '@nestjs/core';
 import * as path from 'path';
@@ -27,6 +28,7 @@ import { ActivityModule } from './modules/activity/activity.module';
       ttl: 60000,
       limit: 100,
     }]),
+    ScheduleModule.forRoot(),
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {

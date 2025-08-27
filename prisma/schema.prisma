@@ -33,6 +33,7 @@ model User {
   favorites         Favorite[]
   apiNotes          ApiNote[]
   sessions          Session[]
+  refreshTokens     RefreshToken[]
   
   @@map("users")
   @@index([email])
@@ -55,6 +56,27 @@ model Session {
   @@map("sessions")
   @@index([token])
   @@index([userId])
+}
+
+model RefreshToken {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  accessTokenId String?
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  revoked      Boolean  @default(false)
+  revokedAt    DateTime?
+  replacedBy   String?
+  createdAt    DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("refresh_tokens")
+  @@index([token])
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model PasswordReset {

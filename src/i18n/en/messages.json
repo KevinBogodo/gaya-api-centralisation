@@ -7,6 +7,8 @@
     "user_inactive": "User account is inactive",
     "token_invalid": "Invalid token",
     "token_expired": "Token has expired",
+    "refresh_token_invalid": "Invalid refresh token",
+    "refresh_token_expired": "Refresh token has expired",
     "unauthorized": "Authentication required. Please provide a valid access token.",
     "email_already_exists": "Email already exists",
     "registration_success": "Registration successful"

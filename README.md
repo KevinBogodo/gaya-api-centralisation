@@ -118,7 +118,7 @@ Une fois l'application démarrée, la documentation Swagger est accessible à :
 - **Email**: admin@gaya.local
 - **Mot de passe**: admin123
 
-> ⚠️ **Important**: Changer le mot de passe par défaut en production !
+> **Important**: Changer le mot de passe par défaut en production !
 
 ## Structure du projet
 

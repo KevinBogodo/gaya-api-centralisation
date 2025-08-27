@@ -19,6 +19,24 @@ export class ApisService {
   ) {}
 
   async create(createApiDto: CreateApiDto, userId: string) {
+    // Vérifier l'unicité du nom (insensible à la casse) seulement si un nom est fourni
+    if (createApiDto.name) {
+      const existingApi = await this.prisma.api.findFirst({
+        where: {
+          name: {
+            equals: createApiDto.name,
+            mode: 'insensitive',
+          },
+        },
+      });
+
+      if (existingApi) {
+        throw new BadRequestException(
+          `Une API avec le nom "${createApiDto.name}" existe déjà`,
+        );
+      }
+    }
+
     let swaggerJson: any;
     
     if (createApiDto.sourceType === SourceType.URL) {
@@ -263,6 +281,33 @@ export class ApisService {
 
   async update(id: string, updateApiDto: UpdateApiDto, userId: string) {
     const api = await this.findOne(id);
+
+    // Si le nom est modifié, vérifier l'unicité
+    if (updateApiDto.name && updateApiDto.name !== api.name) {
+      const existingApi = await this.prisma.api.findFirst({
+        where: {
+          AND: [
+            {
+              name: {
+                equals: updateApiDto.name,
+                mode: 'insensitive',
+              },
+            },
+            {
+              id: {
+                not: id,
+              },
+            },
+          ],
+        },
+      });
+
+      if (existingApi) {
+        throw new BadRequestException(
+          `Une API avec le nom "${updateApiDto.name}" existe déjà`,
+        );
+      }
+    }
 
     const updatedApi = await this.prisma.api.update({
       where: { id },

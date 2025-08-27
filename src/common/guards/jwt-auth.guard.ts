@@ -15,14 +15,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       context.getClass(),
     ]);
     
-    if (isPublic) {
-      return true;
-    }
-    
     const request = context.switchToHttp().getRequest();
     const authHeader = request.headers.authorization;
     
-    // Si pas d'en-tête Authorization, retourner immédiatement une erreur 401
+    if (isPublic) {
+      // Pour les endpoints publics, on tente d'extraire l'utilisateur si un token est fourni
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        return super.canActivate(context);
+      }
+      return true;
+    }
+    
+    // Pour les endpoints protégés, le token est obligatoire
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       throw new UnauthorizedException('Authentication required. Please provide a valid access token.');
     }

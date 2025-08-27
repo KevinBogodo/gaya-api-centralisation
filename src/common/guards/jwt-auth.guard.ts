@@ -1,6 +1,7 @@
-import { Injectable, ExecutionContext } from '@nestjs/common';
+import { Injectable, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
+import { Observable } from 'rxjs';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -8,7 +9,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
+  canActivate(context: ExecutionContext): boolean | Promise<boolean> | Observable<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
       context.getHandler(),
       context.getClass(),
@@ -18,13 +19,37 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       return true;
     }
     
+    const request = context.switchToHttp().getRequest();
+    const authHeader = request.headers.authorization;
+    
+    // Si pas d'en-tête Authorization, retourner immédiatement une erreur 401
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new UnauthorizedException('Authentication required. Please provide a valid access token.');
+    }
+    
     return super.canActivate(context);
   }
 
-  handleRequest(err: any, user: any, info: any) {
-    if (err || !user) {
-      throw err || new Error('Unauthorized');
+  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
+    // Vérifier si l'endpoint est public
+    const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    
+    if (isPublic) {
+      return user; // Peut être null pour les endpoints publics
     }
+
+    // Pour les endpoints protégés, on doit avoir un utilisateur valide
+    if (err || !user) {
+      throw new UnauthorizedException(
+        info?.message || 
+        err?.message || 
+        'Access token is required'
+      );
+    }
+    
     return user;
   }
 }

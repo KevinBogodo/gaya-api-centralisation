@@ -7,7 +7,7 @@
     "user_inactive": "Le compte utilisateur est inactif",
     "token_invalid": "Token invalide",
     "token_expired": "Le token a expiré",
-    "unauthorized": "Accès non autorisé",
+    "unauthorized": "Authentification requise. Veuillez fournir un token d'accès valide.",
     "email_already_exists": "Cet email existe déjà",
     "registration_success": "Inscription réussie"
   },

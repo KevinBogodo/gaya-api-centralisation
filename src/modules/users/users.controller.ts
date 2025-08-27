@@ -22,6 +22,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RoleName } from '../../common/constants/roles.constants';
 import { Resource, Action, Scope } from '../../common/constants/permissions.constants';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -43,6 +44,7 @@ export class UsersController {
   @Permissions({ resource: Resource.USER, action: Action.READ, scope: Scope.ALL })
   @ApiOperation({ summary: 'Get all users with pagination' })
   @ApiResponse({ status: 200, description: 'Users retrieved successfully' })
+  @ApiQuery({ name: 'search', required: false, description: 'Rechercher dans email, firstName, lastName' })
   findAll(
     @Query() paginationDto: PaginationDto,
     @Query('search') search?: string,

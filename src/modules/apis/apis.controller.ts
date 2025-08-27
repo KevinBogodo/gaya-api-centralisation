@@ -21,6 +21,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Resource, Action, Scope } from '../../common/constants/permissions.constants';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @ApiTags('apis')
 @ApiBearerAuth()
@@ -41,6 +42,9 @@ export class ApisController {
   @Public()
   @ApiOperation({ summary: 'Get all APIs with pagination' })
   @ApiResponse({ status: 200, description: 'APIs retrieved successfully' })
+  @ApiQuery({ name: 'search', required: false, description: 'Rechercher dans name, title, description, tags' })
+  @ApiQuery({ name: 'category', required: false, description: 'Filtrer par catégorie' })
+  @ApiQuery({ name: 'securityLevel', required: false, description: 'Filtrer par niveau de sécurité' })
   findAll(
     @Query() paginationDto: PaginationDto,
     @Query('search') search?: string,

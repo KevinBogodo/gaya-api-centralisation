@@ -21,6 +21,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Resource, Action, Scope } from '../../common/constants/permissions.constants';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @ApiTags('collections')
 @ApiBearerAuth()
@@ -40,6 +41,7 @@ export class CollectionsController {
   @Get()
   @ApiOperation({ summary: 'Get collections with pagination' })
   @ApiResponse({ status: 200, description: 'Collections retrieved successfully' })
+  @ApiQuery({ name: 'public', required: false, description: 'Filtrer par visibilité (true/false)' })
   findAll(
     @Query() paginationDto: PaginationDto,
     @Query('public') isPublic?: string, 

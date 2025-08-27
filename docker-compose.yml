@@ -1,0 +1,101 @@
+# GAYA API Platform - Docker Compose Configuration
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: gaya-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gaya
+      POSTGRES_USER: ursa_admin
+      POSTGRES_PASSWORD: Ursa2011.
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ursa_admin -d gaya"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # GAYA API Backend
+  gaya-api:
+    build:
+      context: .
+      target: production
+    container_name: gaya-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://ursa_admin:Ursa2011.@postgres:5432/gaya?schema=public"
+      JWT_SECRET: "${JWT_SECRET:-your-production-jwt-secret-change-this}"
+      JWT_EXPIRATION: "1h"
+      PORT: 3000
+      SWAGGER_TITLE: "GAYA API Platform"
+      SWAGGER_DESCRIPTION: "Centralized API Management Platform"
+      DEFAULT_LANGUAGE: "fr"
+      FALLBACK_LANGUAGE: "en"
+      RATE_LIMIT_TTL: 60000
+      RATE_LIMIT_REQUESTS: 100
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis (Optional - for caching and sessions)
+  redis:
+    image: redis:7-alpine
+    container_name: gaya-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Nginx Reverse Proxy (Optional)
+  nginx:
+    image: nginx:alpine
+    container_name: gaya-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/ssl/certs
+    depends_on:
+      - gaya-api
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: gaya-network

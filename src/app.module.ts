@@ -17,6 +17,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { CollectionsModule } from './modules/collections/collections.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ActivityModule } from './modules/activity/activity.module';
+import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
@@ -51,7 +52,7 @@ import { ActivityModule } from './modules/activity/activity.module';
     NotificationsModule,
     ActivityModule,
   ],
-  controllers: [],
+  controllers: [HealthController],
   providers: [
     {
       provide: APP_GUARD,
